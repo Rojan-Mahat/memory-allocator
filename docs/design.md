@@ -29,6 +29,37 @@ allocation will work. I will work through those
 separately as I progress.
 
 
+## Design 002 - allocator_init()
+
+![Design 002](designs/002-arena-initialization.png)
+
+For now, I am working with a fixed 4096-byte memory region
+obtained through mmap().
+
+Both arena and head live in static storage.
+Initially, both point to the same address, but head
+will change as the free list changes.
+
+The initial header occupies 16 bytes, leaving 4080 bytes
+of free space.
+
+### Change from Design 001:-
+
+Instead of separate structures for allocated and free blocks,
+I decided to use a common header.
+
+Since the payload capacities are aligned to 16 bytes,
+I am using the lowest bit of the size field to track state.
+
+- 0 -> Free
+- 1 -> Allocated
+
+This avoids introducing another field for allocation state
+and keeps the header size at 16 bytes.
+
+Verified the initial design using GDB.
+
+
 ## References
 
 - Operating Systems: Three Easy Pieces (OSTEP),
